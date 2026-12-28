@@ -102,7 +102,6 @@ function regularizedGammaQ(a: number, x: number): number {
 /**
  * For MUAC measured to the nearest 1 mm, the "last digit" is value % 10.
  * For weight/height to nearest 0.1, it's also a 0-9 distribution.
- * DPS = Σ |observed% − 10|.
  */
 export function digitCounts(values: number[]): number[] {
   const c = new Array(10).fill(0);
@@ -121,15 +120,15 @@ export function digitPercentages(counts: number[]): number[] {
 }
 
 /**
- * SMART/ENA DPS uses the root-mean-square deviation from a uniform 10% per digit:
- *   DPS = round( √( Σ (p_i − 10)² ) )
+ * SMART/WHO MONICA digit preference score, 0 (all digits equally common) to 100 (one digit only):
+ *   DPS = round( 100 × √( χ² / (n × 9) ) ), which in percentages is √( Σ (p_i − 10)² / 0.9 )
  *
  * Cutoffs (SMART): 0-7 excellent · 8-12 good · 13-20 acceptable · >20 problematic.
  */
 export function digitPreferenceScore(values: number[]): number {
   const pcts = digitPercentages(digitCounts(values));
   const ss = pcts.reduce((s, p) => s + (p - 10) ** 2, 0);
-  return Math.round(Math.sqrt(ss));
+  return Math.round(Math.sqrt(ss / 0.9));
 }
 
 /* ---------- Histograms ---------- */
